@@ -2,11 +2,15 @@ import { and, asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
 import {
+  auditFindings,
   auditMetrics,
   auditStages,
   audits,
   websites,
 } from "@/db/schema";
+import { buildOutreachDraft, pickMajorMistake } from "@/lib/leads";
+import { OutreachDraft } from "@/components/audit/outreach-draft";
+import { SeverityBadge } from "@/components/ui/severity-badge";
 import { requireUser } from "@/lib/auth/server";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -38,10 +42,16 @@ export default async function AuditReportPage({ params }: { params: Promise<{ id
 
   if (!audit[0]) notFound();
 
-  const [stages, metrics] = await Promise.all([
+  const [stages, metrics, findings] = await Promise.all([
     db.select().from(auditStages).where(eq(auditStages.auditId, id)).orderBy(asc(auditStages.sortOrder)),
     db.select().from(auditMetrics).where(eq(auditMetrics.auditId, id)).orderBy(asc(auditMetrics.createdAt)),
+    db.select().from(auditFindings).where(eq(auditFindings.auditId, id)).orderBy(asc(auditFindings.createdAt)),
   ]);
+
+  const majorMistake = pickMajorMistake(findings);
+  const outreachDraft = majorMistake
+    ? buildOutreachDraft({ domain: audit[0].domain, finding: majorMistake })
+    : null;
 
   const googleMetrics = metrics.filter((metric) => metric.source === "pagespeed-lab" || metric.source === "crux-field");
   const lighthouseMetrics = googleMetrics.filter((metric) => metric.source === "pagespeed-lab");
@@ -160,6 +170,55 @@ export default async function AuditReportPage({ params }: { params: Promise<{ id
         <Card>
           <h2 className="text-base font-semibold">Audit failed</h2>
           <p className="mt-2 text-sm text-[var(--muted-foreground)]">{audit[0].errorMessage ?? "The scan could not complete."}</p>
+        </Card>
+      ) : null}
+
+      {majorMistake ? (
+        <Card>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-base font-semibold">The one major mistake</h2>
+            <SeverityBadge severity={majorMistake.severity} />
+          </div>
+          <h3 className="mt-3 text-xl font-semibold">{majorMistake.title}</h3>
+          <p className="mt-2 text-sm text-[var(--muted-foreground)]">
+            <strong className="text-[var(--foreground)]">Evidence:</strong> {majorMistake.summary}
+          </p>
+          <p className="mt-2 text-sm text-[var(--muted-foreground)]">
+            <strong className="text-[var(--foreground)]">Why it costs enquiries:</strong> {majorMistake.whyItMatters}
+          </p>
+          <p className="mt-2 text-sm text-[var(--muted-foreground)]">
+            <strong className="text-[var(--foreground)]">The fix:</strong> {majorMistake.recommendedFix}
+          </p>
+          {outreachDraft ? (
+            <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
+              <h3 className="text-sm font-semibold">Outreach email draft</h3>
+              <p className="mb-3 mt-1 text-xs text-[var(--muted-foreground)]">
+                Built only from the verified finding above. Edit the name and portfolio link before sending.
+              </p>
+              <OutreachDraft draft={outreachDraft} />
+            </div>
+          ) : null}
+        </Card>
+      ) : null}
+
+      {findings.length > 0 ? (
+        <Card>
+          <h2 className="text-base font-semibold">All findings ({findings.length})</h2>
+          <div className="mt-2 divide-y divide-[var(--border-subtle)]">
+            {findings.map((finding) => (
+              <article key={finding.id} className="py-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <SeverityBadge severity={finding.severity} />
+                  <span className="text-xs uppercase tracking-wide text-[var(--muted-foreground)]">{finding.category}</span>
+                </div>
+                <h3 className="mt-2 text-sm font-semibold">{finding.title}</h3>
+                <p className="mt-1 text-sm text-[var(--muted-foreground)]">{finding.summary}</p>
+                <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+                  <strong className="text-[var(--foreground)]">Fix:</strong> {finding.recommendedFix}
+                </p>
+              </article>
+            ))}
+          </div>
         </Card>
       ) : null}
 
