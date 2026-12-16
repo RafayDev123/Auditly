@@ -16,7 +16,8 @@ const sections = [
   "FAQ",
 ];
 
-export default function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ url?: string }> }) {
+  const { url: prefillUrl } = await searchParams;
   return (
     <main className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 md:px-8">
@@ -42,17 +43,21 @@ export default function HomePage() {
 
       <section className="mx-auto grid w-full max-w-7xl gap-8 px-4 pb-10 pt-10 md:grid-cols-2 md:px-8 md:pt-16">
         <div>
-          <p className="text-xs uppercase tracking-[0.12em] text-[var(--muted-foreground)]">AI-powered website intelligence</p>
-          <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-6xl">Find what is holding your website back.</h1>
+          <p className="text-xs uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+            Auditly Leads · For freelance web designers &amp; small agencies
+          </p>
+          <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-6xl">
+            Turn a prospect&apos;s website into one major mistake they can&apos;t ignore.
+          </h1>
           <p className="mt-5 max-w-xl text-base text-[var(--muted-foreground)] md:text-lg">
-            Scan performance, SEO, accessibility, security signals, technology, and user experience — then get clear
-            recommendations for what to fix next.
+            Generic SEO scores don&apos;t win redesign clients. Auditly checks a prospect&apos;s site live, finds the
+            biggest enquiry-killing issue, proves it with evidence, and drafts your outreach email — under your brand.
           </p>
           <form action="/audits/new" className="mt-8 flex flex-col gap-3 sm:flex-row">
             <label htmlFor="url" className="sr-only">
               Website URL
             </label>
-            <Input id="url" name="url" defaultValue="https://example.com" className="h-12 text-sm" required />
+            <Input id="url" name="url" defaultValue={prefillUrl ?? "https://example.com"} className="h-12 text-sm" required />
             <Button className="h-12 px-6">Run Audit</Button>
           </form>
           <div className="mt-6 flex flex-wrap gap-4 text-xs text-[var(--muted-foreground)]">
@@ -87,12 +92,12 @@ export default function HomePage() {
         <h2 className="text-2xl font-semibold">What we analyze</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {[
-            ["Performance", Gauge, "Core loading and responsiveness signals with measurable evidence."],
+            ["Conversion leaks", Gauge, "Click-to-call, contact paths, calls to action and broken internal links — the issues that cost enquiries."],
             ["SEO", Search, "Metadata, indexability signals, heading structure, and crawl-readiness."],
             ["Security signals", ShieldCheck, "HTTPS and externally verifiable security-header coverage."],
             ["Accessibility", CheckCircle2, "Automated semantic checks with clear manual-review boundaries."],
             ["Technology stack", Cpu, "Framework, CMS, analytics, and infrastructure signal detection."],
-            ["AI recommendations", Sparkles, "Prioritized fixes explained in technical and business language."],
+            ["AI readiness", Sparkles, "Structured data and FAQ content so Google and AI assistants can understand and recommend the business."],
           ].map(([title, Icon, body]) => (
             <Card key={String(title)}>
               <Icon className="h-5 w-5 text-[var(--primary)]" aria-hidden />
@@ -121,13 +126,24 @@ export default function HomePage() {
         </ol>
       </section>
 
+      <section id="lead-widget" className="mx-auto w-full max-w-7xl px-4 py-10 md:px-8">
+        <h2 className="text-2xl font-semibold">Put the free audit widget on your own site</h2>
+        <p className="mt-3 max-w-2xl text-sm text-[var(--muted-foreground)]">
+          Visitors run an audit, you get a warm lead who already knows their site has a problem. One line of code,
+          your brand name:
+        </p>
+        <pre className="mt-4 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 text-xs leading-relaxed">
+          {`<script src="https://web-auditly.vercel.app/widget.js" data-auditly data-brand="Your Agency"></script>`}
+        </pre>
+      </section>
+
       <section id="pricing" className="mx-auto w-full max-w-7xl px-4 py-10 md:px-8">
         <h2 className="text-2xl font-semibold">Pricing</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {[
-            ["Free", "For individuals getting started", ["Limited audits", "Single user", "Basic report access"]],
-            ["Pro", "For freelancers and teams", ["More monthly audits", "History and trends", "PDF exports"]],
-            ["Agency", "For multi-site client operations", ["Multiple websites", "Team collaboration", "Brandable reports"]],
+            ["Free — $0", "For trying Auditly Leads", ["3 audits / month", "One-major-mistake report", "Auditly branding"]],
+            ["Solo — $19/mo", "For freelance web designers", ["30 audits / month", "White-label reports + PDF", "Lead-capture widget", "Outreach email drafts"]],
+            ["Agency — $39/mo", "For small agencies", ["150 audits / month", "3 brands", "Monthly re-checks and alerts", "Priority support"]],
           ].map(([plan, desc, features]) => (
             <Card key={String(plan)}>
               <h3 className="text-lg font-semibold">{String(plan)}</h3>
@@ -152,6 +168,8 @@ export default function HomePage() {
             ["Are scores AI-generated?", "No. Scores are computed from deterministic weighted checks."],
             ["Does AI invent evidence?", "No. AI only explains verified findings collected by analyzers."],
             ["Can I track progress over time?", "Yes. Audit history and trends are available per website."],
+            ["Who is Auditly Leads for?", "Freelance web designers and small agencies who win redesign clients by showing prospects one verified, major website mistake."],
+            ["How does the lead widget work?", "Add one script tag to your site. Visitors run a free audit and you get a warm lead who already knows their site has a problem."],
           ].map(([q, a]) => (
             <Card key={String(q)} className="p-4">
               <h3 className="text-sm font-semibold">{String(q)}</h3>
