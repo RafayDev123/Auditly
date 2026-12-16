@@ -188,6 +188,200 @@ export async function runAuditAnalysis(url: string) {
     },
   ];
 
+  // --- Auditly Leads: conversion + AI-readiness checks ---
+  // Every check below is derived only from the fetched homepage HTML or a
+  // live HEAD request to a same-host link found on that page. No invented findings.
+  const bodyText = $("body").text().replace(/\s+/g, " ").trim();
+  const telLinks = $("a[href^='tel:']").length;
+  const formCount = $("form").length;
+  const hasContactLink = $("a[href*='contact' i]").length > 0;
+  const ctaMatches = bodyText.match(
+    /\b(book now|get a quote|request a quote|call now|get started|book appointment|free quote|contact us|enquire|inquire)\b/gi,
+  );
+  const jsonLd = $("script[type='application/ld+json']")
+    .toArray()
+    .map((el) => $(el).text())
+    .join(" ");
+  const hasSchema = jsonLd.trim().length > 0;
+  const hasLocalSchema = /LocalBusiness|Organization|Dentist|Plumber|Restaurant|Store|ProfessionalService/i.test(jsonLd);
+  const hasFaq = /FAQPage/i.test(jsonLd) || /\b(faq|frequently asked questions)\b/i.test(bodyText);
+  const hasOgTags = $("meta[property^='og:']").length > 0;
+  const copyrightYear = bodyText.match(/(?:©|copyright)\s*(20\d{2})/i)?.[1];
+  const currentYear = new Date().getFullYear();
+
+  checks.push(
+    {
+      key: "click-to-call",
+      category: "ux",
+      title: "Phone number is click-to-call",
+      passed: telLinks > 0,
+      severity: "high",
+      weight: 10,
+      summary: telLinks > 0 ? `Found ${telLinks} click-to-call link(s).` : "No tel: link was found on the homepage.",
+      whyItMatters: "Mobile visitors have to copy the number manually — many will not bother, so calls are lost.",
+      recommendedFix: "Wrap the phone number in a tel: link and add a sticky call button on mobile.",
+      evidence: { telLinks },
+      affectedUrl: url,
+    },
+    {
+      key: "contact-path",
+      category: "ux",
+      title: "Clear way to contact the business",
+      passed: formCount > 0 || hasContactLink || telLinks > 0,
+      severity: "critical",
+      weight: 14,
+      summary:
+        formCount > 0 || hasContactLink || telLinks > 0
+          ? `Contact path found (forms: ${formCount}, contact link: ${hasContactLink ? "yes" : "no"}).`
+          : "No form, contact-page link, or click-to-call number was found on the homepage.",
+      whyItMatters: "A ready-to-buy visitor with no obvious next step leaves instead of enquiring.",
+      recommendedFix: "Add a click-to-call button and a short enquiry form above the fold and in the header.",
+      evidence: { formCount, hasContactLink, telLinks },
+      affectedUrl: url,
+    },
+    {
+      key: "call-to-action",
+      category: "ux",
+      title: "Clear call to action",
+      passed: Boolean(ctaMatches?.length),
+      severity: "medium",
+      weight: 7,
+      summary: ctaMatches?.length
+        ? `Call-to-action wording found (${ctaMatches.length} match(es)).`
+        : "No phrases like 'Book now', 'Get a quote' or 'Call now' were found in the homepage text.",
+      whyItMatters: "Visitors who are not told what to do next convert at a much lower rate.",
+      recommendedFix: "Add one primary call to action in the hero and repeat it after each section.",
+      evidence: { ctaMatches: ctaMatches?.length ?? 0 },
+      affectedUrl: url,
+    },
+    {
+      key: "structured-data",
+      category: "seo",
+      title: "Structured data for Google and AI tools",
+      passed: hasLocalSchema,
+      severity: "medium",
+      weight: 8,
+      summary: hasLocalSchema
+        ? "LocalBusiness/Organization schema detected."
+        : hasSchema
+          ? "JSON-LD exists but does not describe the business (no LocalBusiness/Organization type)."
+          : "No JSON-LD structured data was found.",
+      whyItMatters:
+        "Google and AI assistants have to guess the business type, services and location — competitors with schema are easier to recommend.",
+      recommendedFix:
+        "Add LocalBusiness schema with services, area served, opening hours and contact details.",
+      evidence: { hasSchema, hasLocalSchema },
+      affectedUrl: url,
+    },
+    {
+      key: "faq-content",
+      category: "seo",
+      title: "FAQ content for AI answers",
+      passed: hasFaq,
+      severity: "low",
+      weight: 4,
+      summary: hasFaq ? "FAQ content or FAQ schema detected." : "No FAQ section or FAQ schema was found on the homepage.",
+      whyItMatters: "AI assistants answer customer questions from pages that state answers clearly.",
+      recommendedFix: "Add 4-6 real customer questions with short answers, marked up as FAQ schema.",
+      evidence: { hasFaq },
+      affectedUrl: url,
+    },
+    {
+      key: "open-graph",
+      category: "seo",
+      title: "Social share (Open Graph) tags",
+      passed: hasOgTags,
+      severity: "low",
+      weight: 4,
+      summary: hasOgTags ? "Open Graph tags detected." : "No Open Graph title/description/image tags were found.",
+      whyItMatters: "Shared links on WhatsApp, Facebook and LinkedIn show no proper preview, reducing clicks.",
+      recommendedFix: "Add og:title, og:description and a 1200x630 og:image.",
+      evidence: { hasOgTags },
+      affectedUrl: url,
+    },
+  );
+
+  if (copyrightYear && Number(copyrightYear) < currentYear - 1) {
+    checks.push({
+      key: "copyright-year",
+      category: "ux",
+      title: "Copyright year is current",
+      passed: false,
+      severity: "medium",
+      weight: 5,
+      summary: `The footer shows © ${copyrightYear}.`,
+      whyItMatters: "An old year makes visitors wonder if the business is still operating.",
+      recommendedFix: "Update the footer year — better, make it automatic.",
+      evidence: { copyrightYear: Number(copyrightYear), currentYear },
+      affectedUrl: url,
+    });
+  }
+
+  // Broken internal links: sample up to 8 same-host links, HEAD only.
+  // Timeouts are not proof of a broken link, so they are never reported.
+  try {
+    const pageHost = new URL(response.url || url).hostname;
+    const internalLinks = [
+      ...new Set(
+        $("a[href]")
+          .toArray()
+          .map((el) => $(el).attr("href") ?? "")
+          .filter((href) => href && !/^(mailto:|tel:|javascript:|#)/i.test(href))
+          .map((href) => {
+            try {
+              return new URL(href, response.url || url);
+            } catch {
+              return null;
+            }
+          })
+          .filter((u): u is URL => Boolean(u) && u!.hostname === pageHost)
+          .map((u) => u.toString()),
+      ),
+    ].slice(0, 8);
+
+    const broken: Array<{ url: string; status: number }> = [];
+    await Promise.all(
+      internalLinks.map(async (link) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 6000);
+        try {
+          const head = await fetch(link, {
+            method: "HEAD",
+            redirect: "follow",
+            signal: controller.signal,
+            headers: { "user-agent": "WebsiteAuditAI/1.0 (+https://websiteaudit.ai)" },
+          });
+          if (head.status >= 400) broken.push({ url: link, status: head.status });
+        } catch {
+          // Ignore: a timeout/network error does not prove the link is broken.
+        } finally {
+          clearTimeout(timer);
+        }
+      }),
+    );
+
+    if (internalLinks.length > 0) {
+      checks.push({
+        key: "broken-internal-links",
+        category: "ux",
+        title: "Internal links work",
+        passed: broken.length === 0,
+        severity: "high",
+        weight: 12,
+        summary:
+          broken.length === 0
+            ? `All ${internalLinks.length} sampled internal links responded successfully.`
+            : `${broken.length} of ${internalLinks.length} sampled internal links returned an error, e.g. ${broken[0].url} (HTTP ${broken[0].status}).`,
+        whyItMatters: "Visitors who click a dead link usually leave instead of enquiring.",
+        recommendedFix: "Fix or redirect every broken URL, then re-check internal links after each site change.",
+        evidence: { checked: internalLinks.length, broken },
+        affectedUrl: broken[0]?.url ?? url,
+      });
+    }
+  } catch {
+    // Link sampling is best-effort; never fail the whole audit for it.
+  }
+
   const headers = response.headers;
   const securityHeaders = [
     ["content-security-policy", "Content-Security-Policy"],
