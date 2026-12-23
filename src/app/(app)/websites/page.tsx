@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { eq, sql } from "drizzle-orm";
+import { ArrowRight, Globe } from "lucide-react";
 import { db } from "@/db";
 import { audits, websites } from "@/db/schema";
 import { requireUser } from "@/lib/auth/server";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { EmptyState, NewAuditLink, PageHeader, ScoreChip } from "@/components/ui/page";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { formatDateTime } from "@/lib/utils";
 
 export default async function WebsitesPage() {
@@ -27,59 +29,65 @@ export default async function WebsitesPage() {
     .orderBy(sql`${websites.updatedAt} desc`);
 
   return (
-    <div className="space-y-4">
-      <header className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Websites</h1>
-          <p className="text-sm text-[var(--muted-foreground)]">Track health across all monitored domains.</p>
-        </div>
-        <Link href="/audits/new">
-          <Button>Audit website</Button>
-        </Link>
-      </header>
+    <div className="space-y-6">
+      <PageHeader
+        title="Websites"
+        description="Prospect and client domains you have audited, with their latest score."
+        action={<NewAuditLink label="Audit website" />}
+      />
 
-      <Card>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[780px] text-left text-sm">
-            <thead className="text-xs text-[var(--muted-foreground)]">
-              <tr>
-                <th className="py-2">Domain</th>
-                <th className="py-2">Latest score</th>
-                <th className="py-2">Status</th>
-                <th className="py-2">Last scan</th>
-                <th className="py-2">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((site) => (
-                <tr key={site.id} className="border-t border-[var(--border-subtle)]">
-                  <td className="py-2">{site.domain}</td>
-                  <td className="mono py-2">{site.latestScore ?? "—"}</td>
-                  <td className="py-2">{site.latestStatus ?? "Not scanned"}</td>
-                  <td className="py-2 text-[var(--muted-foreground)]">{formatDateTime(site.latestScan)}</td>
-                  <td className="py-2">
-                    <div className="flex gap-3">
-                      <Link href={`/websites/${site.id}`} className="hover:underline">
-                        View
-                      </Link>
-                      <Link href={`/audits/new?url=${encodeURIComponent(site.normalizedUrl)}`} className="hover:underline">
-                        Audit
-                      </Link>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {!list.length ? (
-                <tr>
-                  <td colSpan={5} className="py-8 text-center text-[var(--muted-foreground)]">
-                    Run your first audit to start tracking website health.
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+      {!list.length ? (
+        <Card className="p-0 sm:p-0">
+          <EmptyState
+            title="No websites yet"
+            description="Audit a prospect's website and it will be tracked here with its score history."
+            action={<NewAuditLink label="Audit your first website" />}
+          />
+        </Card>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {list.map((site) => (
+            <li key={site.id}>
+              <Card className="flex h-full flex-col transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[var(--primary-soft)] text-[var(--primary)]">
+                    <Globe className="h-5 w-5" aria-hidden />
+                  </span>
+                  <ScoreChip score={site.latestScore} />
+                </div>
+                <h2 className="mt-4 truncate text-base font-semibold" title={site.domain}>
+                  {site.domain}
+                </h2>
+                <p className="truncate text-[13px] text-[var(--muted-foreground)]" title={site.normalizedUrl}>
+                  {site.normalizedUrl}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
+                  {site.latestStatus ? (
+                    <StatusBadge status={site.latestStatus} />
+                  ) : (
+                    <span>Not scanned yet</span>
+                  )}
+                  <span>Last scan: {formatDateTime(site.latestScan)}</span>
+                </div>
+                <div className="mt-5 flex gap-2 border-t border-[var(--border-subtle)] pt-4">
+                  <Link
+                    href={`/websites/${site.id}`}
+                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-elevated)] px-3 text-sm font-semibold transition hover:bg-[var(--surface-hover)]"
+                  >
+                    View history
+                  </Link>
+                  <Link
+                    href={`/audits/new?url=${encodeURIComponent(site.normalizedUrl)}`}
+                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] bg-gradient-to-r from-[var(--primary)] to-[#7c3aed] px-3 text-sm font-semibold text-white transition hover:brightness-110"
+                  >
+                    Re-audit <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+                </div>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

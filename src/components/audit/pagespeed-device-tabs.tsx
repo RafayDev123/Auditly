@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Monitor, Smartphone } from "lucide-react";
+import { scoreTextClass } from "@/components/ui/score-bar";
+import { cn } from "@/lib/utils";
 
 type Strategy = "mobile" | "desktop";
 
@@ -52,7 +55,11 @@ export function PageSpeedDeviceTabs({
 
   return (
     <section className="mt-5" aria-label="Google PageSpeed device results">
-      <div className="flex gap-2 border-b border-[var(--border-subtle)]" role="tablist" aria-label="Select device">
+      <div
+        className="inline-flex max-w-full gap-1 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--muted)]/60 p-1"
+        role="tablist"
+        aria-label="Select device"
+      >
         {(["mobile", "desktop"] as const).map((device) => (
           <button
             key={device}
@@ -62,12 +69,18 @@ export function PageSpeedDeviceTabs({
             aria-selected={strategy === device}
             aria-controls={`pagespeed-${device}-panel`}
             onClick={() => setStrategy(device)}
-            className={`border-b-2 px-4 py-2 text-sm font-medium capitalize ${
+            className={cn(
+              "inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-sm)] px-4 text-sm font-semibold capitalize transition",
               strategy === device
-                ? "border-[var(--foreground)] text-[var(--foreground)]"
-                : "border-transparent text-[var(--muted-foreground)]"
-            }`}
+                ? "bg-[var(--surface)] text-[var(--foreground)] shadow-[var(--shadow-sm)]"
+                : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]",
+            )}
           >
+            {device === "mobile" ? (
+              <Smartphone className="h-4 w-4" aria-hidden />
+            ) : (
+              <Monitor className="h-4 w-4" aria-hidden />
+            )}
             {device}
           </button>
         ))}
@@ -82,9 +95,16 @@ export function PageSpeedDeviceTabs({
         <h3 className="text-sm font-semibold capitalize">{strategy} Lighthouse scores</h3>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {deviceScores.map(({ category, score }) => (
-            <div key={category} className="rounded-lg border border-[var(--border-subtle)] p-3">
+            <div key={category} className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--muted)]/40 p-4">
               <p className="text-sm text-[var(--muted-foreground)]">{category}</p>
-              <p className="mono mt-1 text-xl font-semibold">{score === null ? "—" : `${score}/100`}</p>
+              <p
+                className={cn(
+                  "mono mt-1 text-2xl font-bold",
+                  score === null ? "text-[var(--muted-foreground)]" : scoreTextClass(score),
+                )}
+              >
+                {score === null ? "—" : `${Math.round(score)}/100`}
+              </p>
             </div>
           ))}
         </div>
@@ -121,7 +141,7 @@ export function PageSpeedDeviceTabs({
           {deviceRecommendations.map((recommendation, index) => (
             <article
               key={`${recommendation.category}-${recommendation.title}-${index}`}
-              className="rounded-lg border border-[var(--border-subtle)] p-4"
+              className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-4 sm:p-5"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <h4 className="text-sm font-semibold">{recommendation.title}</h4>
@@ -153,8 +173,8 @@ export function PageSpeedDeviceTabs({
               <p className="mt-1 text-sm">{recommendation.recommendation}</p>
               {recommendation.diagnosticDetails ? (
                 <details className="mt-3 text-xs text-[var(--muted-foreground)]">
-                  <summary className="cursor-pointer">View Lighthouse diagnostic details</summary>
-                  <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded bg-[var(--surface)] p-3">
+                  <summary className="flex min-h-11 cursor-pointer items-center font-medium">View Lighthouse diagnostic details</summary>
+                  <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-[var(--radius-sm)] bg-[var(--muted)]/60 p-3">
                     {recommendation.diagnosticDetails}
                   </pre>
                 </details>

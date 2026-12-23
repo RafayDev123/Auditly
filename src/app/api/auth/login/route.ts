@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { createSession } from "@/lib/auth/session";
+import { claimSharedWorkspace, createSession } from "@/lib/auth/session";
 import { verifyPassword } from "@/lib/auth/password";
 import { loginSchema } from "@/lib/auth/validators";
 
@@ -28,6 +28,8 @@ export async function POST(req: Request) {
   if (!valid) {
     return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
   }
+
+  await claimSharedWorkspace({ userId: found[0].id, email });
 
   await createSession({
     userId: found[0].id,

@@ -13,7 +13,7 @@ export function LoginForm() {
 
   return (
     <form
-      className="space-y-3"
+      className="space-y-4"
       onSubmit={async (event) => {
         event.preventDefault();
         setLoading(true);
@@ -39,23 +39,23 @@ export function LoginForm() {
         window.location.href = "/dashboard";
       }}
     >
-      <div className="space-y-1">
-        <label htmlFor="email" className="text-sm">
+      <div className="space-y-1.5">
+        <label htmlFor="email" className="text-sm font-medium">
           Email
         </label>
-        <Input id="email" name="email" type="email" required autoComplete="email" />
+        <Input id="email" name="email" type="email" required autoComplete="email" placeholder="you@agency.com" />
       </div>
 
-      <div className="space-y-1">
-        <label htmlFor="password" className="text-sm">
+      <div className="space-y-1.5">
+        <label htmlFor="password" className="text-sm font-medium">
           Password
         </label>
         <div className="relative">
-          <Input id="password" name="password" type={show ? "text" : "password"} required autoComplete="current-password" />
+          <Input id="password" name="password" type={show ? "text" : "password"} required autoComplete="current-password" placeholder="Your password" className="pr-11" />
           <button
             type="button"
             aria-label={show ? "Hide password" : "Show password"}
-            className="absolute right-2 top-2 rounded p-1 text-[var(--muted-foreground)] hover:bg-[var(--surface-hover)]"
+            className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-[var(--muted-foreground)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]"
             onClick={() => setShow((v) => !v)}
           >
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -63,19 +63,29 @@ export function LoginForm() {
         </div>
       </div>
 
-      {error ? <p className="text-sm text-[var(--danger-foreground)]">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="rounded-[var(--radius-sm)] bg-[color-mix(in_srgb,var(--danger-foreground)_10%,transparent)] px-3.5 py-2.5 text-sm font-medium text-[var(--danger-foreground)]">
+          {error}
+        </p>
+      ) : null}
 
-      <Button className="w-full" disabled={loading}>
+      <Button className="w-full" size="lg" disabled={loading}>
         {loading ? "Signing in…" : "Sign in"}
       </Button>
 
-      <Button type="button" variant="secondary" className="w-full" onClick={() => (window.location.href = "/api/auth/google")}>Continue with Google</Button>
+      <div className="flex items-center gap-3 text-xs text-[var(--muted-foreground)]" aria-hidden>
+        <span className="h-px flex-1 bg-[var(--border-subtle)]" /> or <span className="h-px flex-1 bg-[var(--border-subtle)]" />
+      </div>
 
-      <div className="flex items-center justify-between text-sm text-[var(--muted-foreground)]">
+      <Button type="button" variant="secondary" size="lg" className="w-full" onClick={() => (window.location.href = "/api/auth/google")}>
+        Continue with Google
+      </Button>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--muted-foreground)]">
         <Link href="/forgot-password" className="hover:text-[var(--foreground)]">
           Forgot password?
         </Link>
-        <Link href="/register" className="hover:text-[var(--foreground)]">
+        <Link href="/register" className="font-semibold text-[var(--primary)] hover:underline">
           Create account
         </Link>
       </div>
