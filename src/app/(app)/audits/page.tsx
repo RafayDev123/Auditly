@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { audits, websites } from "@/db/schema";
 import { requireUser } from "@/lib/auth/server";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { EmptyState, NewAuditLink, PageHeader, ScoreChip } from "@/components/ui/page";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatDateTime } from "@/lib/utils";
 
@@ -30,61 +30,80 @@ export default async function AuditsPage() {
     .limit(100);
 
   return (
-    <div className="space-y-4">
-      <header className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Audits</h1>
-          <p className="text-sm text-[var(--muted-foreground)]">Scan history with deterministic score tracking.</p>
-        </div>
-        <Link href="/audits/new">
-          <Button>New audit</Button>
-        </Link>
-      </header>
+    <div className="space-y-6">
+      <PageHeader
+        title="Audits"
+        description="Every prospect scan, with deterministic scores and the major mistake to pitch."
+        action={<NewAuditLink />}
+      />
 
-      <Card>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[960px] text-left text-sm">
-            <thead className="text-xs text-[var(--muted-foreground)]">
-              <tr>
-                <th className="py-2">Domain</th>
-                <th className="py-2">Overall</th>
-                <th className="py-2">Performance</th>
-                <th className="py-2">SEO</th>
-                <th className="py-2">Accessibility</th>
-                <th className="py-2">Security</th>
-                <th className="py-2">Status</th>
-                <th className="py-2">Scanned</th>
-              </tr>
-            </thead>
-            <tbody>
+      <Card className="p-0 sm:p-0">
+        {!list.length ? (
+          <EmptyState
+            title="No audits yet"
+            description="Run your first audit to start tracking website health and collecting pitch-ready findings."
+            action={<NewAuditLink label="Run your first audit" />}
+          />
+        ) : (
+          <>
+            <ul className="divide-y divide-[var(--border-subtle)] px-2 py-2 md:hidden">
               {list.map((row) => (
-                <tr key={row.id} className="border-t border-[var(--border-subtle)]">
-                  <td className="py-2">
-                    <Link href={`/audits/${row.id}`} className="hover:underline">
-                      {row.domain}
-                    </Link>
-                  </td>
-                  <td className="mono py-2">{row.overallScore ?? "—"}</td>
-                  <td className="mono py-2">{row.performance ?? "—"}</td>
-                  <td className="mono py-2">{row.seo ?? "—"}</td>
-                  <td className="mono py-2">{row.accessibility ?? "—"}</td>
-                  <td className="mono py-2">{row.security ?? "—"}</td>
-                  <td className="py-2">
+                <li key={row.id}>
+                  <Link
+                    href={`/audits/${row.id}`}
+                    className="flex min-h-11 items-center gap-3 rounded-[var(--radius-md)] px-3 py-3 transition hover:bg-[var(--surface-hover)]"
+                  >
+                    <ScoreChip score={row.overallScore} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold">{row.domain}</span>
+                      <span className="block truncate text-xs text-[var(--muted-foreground)]">
+                        {formatDateTime(row.createdAt)}
+                      </span>
+                    </span>
                     <StatusBadge status={row.status} />
-                  </td>
-                  <td className="py-2 text-[var(--muted-foreground)]">{formatDateTime(row.createdAt)}</td>
-                </tr>
+                  </Link>
+                </li>
               ))}
-              {!list.length ? (
-                <tr>
-                  <td colSpan={8} className="py-8 text-center text-[var(--muted-foreground)]">
-                    Run your first audit to start tracking website health.
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
+            </ul>
+
+            <div className="hidden overflow-x-auto px-6 py-2 md:block">
+              <table className="w-full min-w-[860px] text-left text-sm">
+                <thead className="text-xs uppercase tracking-wide text-[var(--muted-foreground)]">
+                  <tr>
+                    <th className="py-3 pr-4 font-semibold">Domain</th>
+                    <th className="py-3 pr-4 font-semibold">Overall</th>
+                    <th className="py-3 pr-4 font-semibold">Performance</th>
+                    <th className="py-3 pr-4 font-semibold">SEO</th>
+                    <th className="py-3 pr-4 font-semibold">Accessibility</th>
+                    <th className="py-3 pr-4 font-semibold">Security</th>
+                    <th className="py-3 pr-4 font-semibold">Status</th>
+                    <th className="py-3 font-semibold">Scanned</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.map((row) => (
+                    <tr key={row.id} className="border-t border-[var(--border-subtle)] transition hover:bg-[var(--surface-hover)]/60">
+                      <td className="max-w-64 truncate py-3 pr-4 font-medium">
+                        <Link href={`/audits/${row.id}`} className="hover:text-[var(--primary)] hover:underline">
+                          {row.domain}
+                        </Link>
+                      </td>
+                      <td className="py-3 pr-4"><ScoreChip score={row.overallScore} /></td>
+                      <td className="mono py-3 pr-4">{row.performance ?? "—"}</td>
+                      <td className="mono py-3 pr-4">{row.seo ?? "—"}</td>
+                      <td className="mono py-3 pr-4">{row.accessibility ?? "—"}</td>
+                      <td className="mono py-3 pr-4">{row.security ?? "—"}</td>
+                      <td className="py-3 pr-4"><StatusBadge status={row.status} /></td>
+                      <td className="whitespace-nowrap py-3 text-[var(--muted-foreground)]">
+                        {formatDateTime(row.createdAt)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </Card>
     </div>
   );

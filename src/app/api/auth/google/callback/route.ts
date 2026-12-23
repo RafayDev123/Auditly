@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { subscriptions, users } from "@/db/schema";
-import { createSession } from "@/lib/auth/session";
+import { claimSharedWorkspace, createSession } from "@/lib/auth/session";
 import { hashPassword } from "@/lib/auth/password";
 
 type GoogleUser = {
@@ -157,6 +157,8 @@ export async function GET(req: Request) {
       plan: "free",
     });
   }
+
+  await claimSharedWorkspace({ userId, email });
 
   await createSession({
     userId,

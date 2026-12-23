@@ -9,11 +9,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const user = await requireUser();
 
   return (
-    <div className="flex min-h-screen">
+    <div className="app-glow flex min-h-dvh">
       <Sidebar />
       <div className="min-w-0 flex-1">
-        <AppHeader userName={user.fullName} />
-        <main className="mx-auto w-full max-w-7xl px-4 py-6 md:px-6">{children}</main>
+        <AppHeader userName={user.fullName} userEmail={user.email} />
+        <main className="mx-auto w-full max-w-7xl px-4 py-6 pb-16 sm:px-6 sm:py-8">{children}</main>
       </div>
     </div>
   );

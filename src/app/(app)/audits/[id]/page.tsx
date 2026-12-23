@@ -11,6 +11,11 @@ import {
 import { buildOutreachDraft, pickMajorMistake } from "@/lib/leads";
 import { OutreachDraft } from "@/components/audit/outreach-draft";
 import { SeverityBadge } from "@/components/ui/severity-badge";
+import { Badge } from "@/components/ui/badge";
+import { ScoreBar } from "@/components/ui/score-bar";
+import { ScoreRing, scoreLabel } from "@/components/ui/score-ring";
+import { ArrowLeft, ExternalLink, Mail, Target } from "lucide-react";
+import Link from "next/link";
 import { requireUser } from "@/lib/auth/server";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -33,6 +38,12 @@ export default async function AuditReportPage({ params }: { params: Promise<{ id
       targetUrl: audits.targetUrl,
       createdAt: audits.createdAt,
       errorMessage: audits.errorMessage,
+      overallScore: audits.overallScore,
+      performanceScore: audits.performanceScore,
+      seoScore: audits.seoScore,
+      accessibilityScore: audits.accessibilityScore,
+      securityScore: audits.securityScore,
+      uxScore: audits.uxScore,
       domain: websites.domain,
     })
     .from(audits)
@@ -126,18 +137,44 @@ export default async function AuditReportPage({ params }: { params: Promise<{ id
     value: metricValue(metric),
   }));
 
+  const categoryScores = [
+    { label: "Performance", score: audit[0].performanceScore },
+    { label: "SEO", score: audit[0].seoScore },
+    { label: "Accessibility", score: audit[0].accessibilityScore },
+    { label: "Security", score: audit[0].securityScore },
+    { label: "Mobile UX", score: audit[0].uxScore },
+  ].filter((item) => item.score !== null);
+
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-sm text-[var(--muted-foreground)]">Audit report</p>
-          <h1 className="text-2xl font-semibold">{audit[0].domain}</h1>
-          <p className="mt-1 text-sm text-[var(--muted-foreground)]">Scanned: {formatDateTime(audit[0].createdAt)}</p>
-          <div className="mt-2">
+      <Link
+        href="/audits"
+        className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[var(--muted-foreground)] transition hover:text-[var(--foreground)]"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden /> All audits
+      </Link>
+
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--primary)]">Audit report</p>
+          <h1 className="mt-1.5 break-words text-2xl font-bold tracking-tight sm:text-[32px]">{audit[0].domain}</h1>
+          <a
+            href={audit[0].targetUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-1 inline-flex max-w-full items-center gap-1.5 break-all text-sm text-[var(--muted-foreground)] transition hover:text-[var(--primary)]"
+          >
+            {audit[0].targetUrl}
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          </a>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <StatusBadge status={audit[0].status} />
+            <span className="text-[13px] text-[var(--muted-foreground)]">
+              Scanned {formatDateTime(audit[0].createdAt)}
+            </span>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {audit[0].status === "completed" ? (
             <DownloadReportButton
               report={{
@@ -164,22 +201,58 @@ export default async function AuditReportPage({ params }: { params: Promise<{ id
         </div>
       </header>
 
+      <Card className="hero-glow shadow-[var(--shadow-md)]">
+        <div className="flex flex-wrap items-center gap-6 sm:gap-8">
+          <div className="flex flex-col items-center gap-2">
+            <ScoreRing score={audit[0].overallScore} size={152} />
+            {audit[0].overallScore !== null ? (
+              <Badge tone={audit[0].overallScore >= 75 ? "success" : audit[0].overallScore >= 50 ? "warning" : "danger"}>
+                {scoreLabel(audit[0].overallScore)}
+              </Badge>
+            ) : (
+              <Badge>Score pending</Badge>
+            )}
+          </div>
+          <div className="min-w-0 flex-1 basis-64">
+            <h2 className="text-lg font-semibold">Overall Auditly score</h2>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--muted-foreground)]">
+              Deterministic score from live checks on this page — conversion, SEO, security, accessibility and
+              AI readiness. Google PageSpeed scores are shown separately below.
+            </p>
+            {categoryScores.length ? (
+              <div className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                {categoryScores.map((item) => (
+                  <ScoreBar key={item.label} label={item.label} score={item.score} />
+                ))}
+              </div>
+            ) : (
+              <p className="mt-4 text-sm text-[var(--muted-foreground)]">
+                Category scores appear here when the audit completes.
+              </p>
+            )}
+          </div>
+        </div>
+      </Card>
+
       <AuditProgress auditId={audit[0].id} initialStatus={audit[0].status} />
 
       {audit[0].status === "failed" ? (
-        <Card>
-          <h2 className="text-base font-semibold">Audit failed</h2>
+        <Card className="border-[color-mix(in_srgb,var(--danger-foreground)_35%,transparent)] bg-[color-mix(in_srgb,var(--danger-foreground)_6%,transparent)]">
+          <h2 className="text-base font-semibold text-[var(--danger-foreground)]">Audit failed</h2>
           <p className="mt-2 text-sm text-[var(--muted-foreground)]">{audit[0].errorMessage ?? "The scan could not complete."}</p>
         </Card>
       ) : null}
 
       {majorMistake ? (
-        <Card>
+        <Card className="border-[color-mix(in_srgb,var(--danger-foreground)_35%,transparent)] shadow-[var(--shadow-md)]">
           <div className="flex flex-wrap items-center gap-2">
+            <span className="grid h-9 w-9 place-items-center rounded-[var(--radius-sm)] bg-[color-mix(in_srgb,var(--danger-foreground)_12%,transparent)] text-[var(--danger-foreground)]">
+              <Target className="h-5 w-5" aria-hidden />
+            </span>
             <h2 className="text-base font-semibold">The one major mistake</h2>
             <SeverityBadge severity={majorMistake.severity} />
           </div>
-          <h3 className="mt-3 text-xl font-semibold">{majorMistake.title}</h3>
+          <h3 className="mt-4 text-xl font-bold tracking-tight sm:text-2xl">{majorMistake.title}</h3>
           <p className="mt-2 text-sm text-[var(--muted-foreground)]">
             <strong className="text-[var(--foreground)]">Evidence:</strong> {majorMistake.summary}
           </p>
@@ -190,8 +263,10 @@ export default async function AuditReportPage({ params }: { params: Promise<{ id
             <strong className="text-[var(--foreground)]">The fix:</strong> {majorMistake.recommendedFix}
           </p>
           {outreachDraft ? (
-            <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
-              <h3 className="text-sm font-semibold">Outreach email draft</h3>
+            <div className="mt-6 border-t border-[var(--border-subtle)] pt-5">
+              <h3 className="flex items-center gap-2 text-sm font-semibold">
+                <Mail className="h-4 w-4 text-[var(--primary)]" aria-hidden /> Outreach email draft
+              </h3>
               <p className="mb-3 mt-1 text-xs text-[var(--muted-foreground)]">
                 Built only from the verified finding above. Edit the name and portfolio link before sending.
               </p>
@@ -203,16 +278,16 @@ export default async function AuditReportPage({ params }: { params: Promise<{ id
 
       {findings.length > 0 ? (
         <Card>
-          <h2 className="text-base font-semibold">All findings ({findings.length})</h2>
+          <h2 className="text-lg font-semibold">All findings ({findings.length})</h2>
           <div className="mt-2 divide-y divide-[var(--border-subtle)]">
             {findings.map((finding) => (
-              <article key={finding.id} className="py-4">
+              <article key={finding.id} className="py-5">
                 <div className="flex flex-wrap items-center gap-2">
                   <SeverityBadge severity={finding.severity} />
                   <span className="text-xs uppercase tracking-wide text-[var(--muted-foreground)]">{finding.category}</span>
                 </div>
-                <h3 className="mt-2 text-sm font-semibold">{finding.title}</h3>
-                <p className="mt-1 text-sm text-[var(--muted-foreground)]">{finding.summary}</p>
+                <h3 className="mt-2.5 text-[15px] font-semibold">{finding.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted-foreground)]">{finding.summary}</p>
                 <p className="mt-1 text-sm text-[var(--muted-foreground)]">
                   <strong className="text-[var(--foreground)]">Fix:</strong> {finding.recommendedFix}
                 </p>
@@ -223,7 +298,7 @@ export default async function AuditReportPage({ params }: { params: Promise<{ id
       ) : null}
 
       <Card>
-        <h2 className="text-base font-semibold">Google PageSpeed Insights</h2>
+        <h2 className="text-lg font-semibold">Google PageSpeed Insights</h2>
         <p className="mt-1 text-sm text-[var(--muted-foreground)]">Lighthouse category scores from Google PageSpeed Insights.</p>
         {audit[0].status === "completed" ? (
           <PageSpeedAutoRefresh auditId={audit[0].id} needed={needsGoogleRefresh} />

@@ -1,186 +1,404 @@
 import Link from "next/link";
-import { ShieldCheck, Search, Gauge, Cpu, Sparkles, CheckCircle2 } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Cpu,
+  Gauge,
+  Mail,
+  MousePointerClick,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Target,
+} from "lucide-react";
+import { LandingHeader } from "@/components/layout/landing-header";
+import { Logo } from "@/components/layout/logo";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScoreBar } from "@/components/ui/score-bar";
+import { ScoreRing } from "@/components/ui/score-ring";
 
-const sections = [
-  "What we analyze",
-  "Technology detection",
-  "AI recommendations",
-  "Dashboard preview",
-  "How it works",
-  "Use cases",
-  "Pricing",
-  "FAQ",
+const analyzeCards = [
+  {
+    icon: MousePointerClick,
+    title: "Conversion leaks",
+    body: "Click-to-call, contact paths, calls to action and broken internal links — the issues that quietly cost enquiries.",
+  },
+  {
+    icon: Search,
+    title: "SEO",
+    body: "Metadata, indexability signals, heading structure, sitemap and crawl-readiness, checked from the live page.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Security signals",
+    body: "HTTPS and externally verifiable security-header coverage — what a visitor's browser actually receives.",
+  },
+  {
+    icon: CheckCircle2,
+    title: "Accessibility",
+    body: "Automated semantic checks with clear boundaries on what still needs a manual review.",
+  },
+  {
+    icon: Cpu,
+    title: "Technology stack",
+    body: "Framework, CMS, analytics and infrastructure signals detected from the site itself.",
+  },
+  {
+    icon: Sparkles,
+    title: "AI readiness",
+    body: "Structured data and FAQ content, so Google and AI assistants can understand and recommend the business.",
+  },
+];
+
+const steps = [
+  { title: "Enter a prospect URL", body: "Any public website. We validate the target before scanning." },
+  { title: "We check it live", body: "Conversion, SEO, security, accessibility, tech and AI-readiness checks run against the real page." },
+  { title: "One major mistake", body: "The biggest enquiry-killing issue is picked first, with the evidence that proves it." },
+  { title: "Scores + all findings", body: "An overall score, category scores and every finding with a plain-English fix." },
+  { title: "Outreach draft ready", body: "A ready-to-edit email built only from the verified finding. You press send." },
+];
+
+const plans = [
+  {
+    name: "Free",
+    price: "$0",
+    period: "early access, available now",
+    desc: "For trying Auditly Leads on real prospects.",
+    features: ["Run live website audits", "One-major-mistake report", "Outreach email draft", "PDF report download"],
+    cta: "Start free",
+    href: "/register",
+    highlighted: true,
+  },
+  {
+    name: "Solo",
+    price: "$19",
+    period: "/month · planned",
+    desc: "For freelance web designers winning redesign clients.",
+    features: ["Higher monthly audit allowance (planned)", "White-label reports (planned)", "Lead-capture widget (planned)", "Everything in Free"],
+    cta: "Join early access",
+    href: "/register",
+    highlighted: false,
+  },
+  {
+    name: "Agency",
+    price: "$39",
+    period: "/month · planned",
+    desc: "For small agencies running outreach at volume.",
+    features: ["Highest audit allowance (planned)", "Multiple brands (planned)", "Monthly re-checks (planned)", "Everything in Solo"],
+    cta: "Join early access",
+    href: "/register",
+    highlighted: false,
+  },
+];
+
+const faqs = [
+  {
+    q: "Are the scores AI-generated?",
+    a: "No. Scores are computed from deterministic, weighted checks against the live page. The same page checked twice gives the same result.",
+  },
+  {
+    q: "Does Auditly invent findings?",
+    a: "No. Every finding comes from fetched page evidence or a live same-site response — if we cannot verify it, we do not report it. That is what makes the outreach email safe to send.",
+  },
+  {
+    q: "What is live today, and what is planned?",
+    a: "Live today: live audits, the one-major-mistake report, category scores, all findings with fixes, the outreach draft, PDF download, audit history and the embeddable widget that sends visitors to run an audit. Planned for paid plans: white-label branding, plan allowances, monthly re-checks and widget lead capture. Billing is not open yet — early access is free.",
+  },
+  {
+    q: "How does the lead widget work?",
+    a: "Add one script tag to your site and visitors get a free-audit button that opens Auditly with their URL prefilled. Capturing those visitors as leads inside Auditly is planned for paid plans; today the widget starts the audit.",
+  },
+  {
+    q: "Who is Auditly Leads for?",
+    a: "Freelance web designers and small agencies who win redesign clients by showing a prospect one verified, major website mistake — instead of sending another generic pitch.",
+  },
+  {
+    q: "Can I track a website over time?",
+    a: "Yes. Every audit is saved to your account, and each website keeps its audit history so you can show score movement after a fix.",
+  },
 ];
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ url?: string }> }) {
   const { url: prefillUrl } = await searchParams;
+
   return (
-    <main className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
-      <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 md:px-8">
-        <Link href="/" className="text-sm font-semibold tracking-wide">
-          Auditly
-        </Link>
-        <nav className="hidden items-center gap-5 text-sm text-[var(--muted-foreground)] md:flex">
-          {sections.map((item) => (
-            <a key={item} href={`#${item.toLowerCase().replaceAll(" ", "-")}`} className="hover:text-[var(--foreground)]">
-              {item}
-            </a>
-          ))}
-        </nav>
-        <div className="flex items-center gap-2">
-          <Link href="/dashboard">
-            <Button variant="ghost">Dashboard</Button>
-          </Link>
-          <Link href="/audits/new">
-            <Button>Run an audit</Button>
-          </Link>
-        </div>
-      </header>
+    <main className="min-h-dvh bg-[var(--background)] text-[var(--foreground)]">
+      <LandingHeader />
 
-      <section className="mx-auto grid w-full max-w-7xl gap-8 px-4 pb-10 pt-10 md:grid-cols-2 md:px-8 md:pt-16">
-        <div>
-          <p className="text-xs uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
-            Auditly Leads · For freelance web designers &amp; small agencies
-          </p>
-          <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-6xl">
-            Turn a prospect&apos;s website into one major mistake they can&apos;t ignore.
-          </h1>
-          <p className="mt-5 max-w-xl text-base text-[var(--muted-foreground)] md:text-lg">
-            Generic SEO scores don&apos;t win redesign clients. Auditly checks a prospect&apos;s site live, finds the
-            biggest enquiry-killing issue, proves it with evidence, and drafts your outreach email — under your brand.
-          </p>
-          <form action="/audits/new" className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <label htmlFor="url" className="sr-only">
-              Website URL
-            </label>
-            <Input id="url" name="url" defaultValue={prefillUrl ?? "https://example.com"} className="h-12 text-sm" required />
-            <Button className="h-12 px-6">Run Audit</Button>
-          </form>
-          <div className="mt-6 flex flex-wrap gap-4 text-xs text-[var(--muted-foreground)]">
-            <span>Deterministic scoring</span>
-            <span>Evidence-backed findings</span>
-            <span>AI-assisted explanations</span>
-          </div>
-        </div>
+      {/* Hero */}
+      <section className="hero-glow">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 pb-14 pt-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:pb-20 lg:pt-20">
+          <div className="rise-in min-w-0">
+            <Badge tone="primary" dot className="text-left leading-snug">
+              Early access · For freelance web designers &amp; small agencies
+            </Badge>
+            <h1 className="mt-5 text-[40px] font-bold leading-[1.06] tracking-tight sm:text-5xl lg:text-[56px]">
+              Turn a prospect&apos;s website into{" "}
+              <span className="text-gradient">one major mistake</span>{" they can’t ignore."}
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg">
+              Generic SEO scores don&apos;t win redesign clients. Auditly checks a prospect&apos;s site live,
+              finds the biggest enquiry-killing issue, proves it with evidence, and drafts your outreach email.
+            </p>
 
-        <Card className="bg-[var(--surface-elevated)]">
-          <p className="text-xs uppercase tracking-[0.12em] text-[var(--muted-foreground)]">Website audit</p>
-          <p className="mt-1 text-sm text-[var(--muted-foreground)]">example.com</p>
-          <div className="mt-4 grid grid-cols-[auto_1fr] items-center gap-4">
-            <p className="mono text-4xl font-semibold">82</p>
-            <p className="text-sm text-[var(--muted-foreground)]">Overall score · Needs improvement</p>
+            <form action="/audits/new" className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <label htmlFor="url" className="sr-only">
+                Prospect website URL
+              </label>
+              <Input
+                id="url"
+                name="url"
+                type="url"
+                defaultValue={prefillUrl ?? ""}
+                placeholder="https://prospect-website.com"
+                className="h-12 flex-1 text-base sm:text-[15px]"
+                required
+              />
+              <Button type="submit" size="lg" className="shrink-0">
+                Run audit <ArrowRight className="h-4 w-4" aria-hidden />
+              </Button>
+            </form>
+            <p className="mt-3 text-[13px] text-[var(--muted-foreground)]">
+              Free early-access account required — no card. Your audits stay private to you.
+            </p>
+
+            <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--muted-foreground)]">
+              {["Deterministic scoring", "Evidence-backed findings", "Outreach draft included"].map((item) => (
+                <li key={item} className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-[var(--accent)]" aria-hidden /> {item}
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="mt-5 space-y-3">
-            <ScoreBar label="Performance" score={88} />
-            <ScoreBar label="SEO" score={76} />
-            <ScoreBar label="Accessibility" score={91} />
-            <ScoreBar label="Security" score={79} />
-            <ScoreBar label="Mobile UX" score={86} />
-          </div>
-          <div className="mt-5 border-t border-[var(--border-subtle)] pt-4 text-sm text-[var(--muted-foreground)]">
-            <p>Technology: Next.js · React · Tailwind CSS · Vercel · Cloudflare</p>
-            <p className="mt-2">Priority findings: 3 High · 7 Medium · 14 Low</p>
-          </div>
-        </Card>
+
+          {/* Sample report preview (illustrative) */}
+          <Card className="rise-in shadow-[var(--shadow-lg)] lg:rotate-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--muted-foreground)]">
+                  Audit report
+                </p>
+                <p className="mt-0.5 text-sm font-medium">prospect-website.com</p>
+              </div>
+              <Badge tone="warning">Sample report</Badge>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-5">
+              <ScoreRing score={67} size={124} />
+              <div className="min-w-0 flex-1 basis-52 space-y-3">
+                <ScoreBar label="Performance" score={60} />
+                <ScoreBar label="SEO" score={85} />
+                <ScoreBar label="Accessibility" score={100} />
+                <ScoreBar label="Security" score={40} />
+              </div>
+            </div>
+
+            <div className="mt-6 rounded-[var(--radius-md)] border border-[color-mix(in_srgb,var(--danger-foreground)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger-foreground)_7%,transparent)] p-4">
+              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--danger-foreground)]">
+                <Target className="h-4 w-4" aria-hidden /> The one major mistake
+              </p>
+              <p className="mt-2 text-[15px] font-semibold">No clear way to contact the business</p>
+              <p className="mt-1 text-sm leading-relaxed text-[var(--muted-foreground)]">
+                Evidence: no email address, phone number, or contact form was found on the page.
+              </p>
+            </div>
+
+            <p className="mt-4 flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
+              <Mail className="h-4 w-4 shrink-0 text-[var(--primary)]" aria-hidden />
+              Outreach email drafted from this finding — ready to copy and send.
+            </p>
+          </Card>
+        </div>
       </section>
 
-      <section id="what-we-analyze" className="mx-auto w-full max-w-7xl px-4 py-10 md:px-8">
-        <h2 className="text-2xl font-semibold">What we analyze</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {[
-            ["Conversion leaks", Gauge, "Click-to-call, contact paths, calls to action and broken internal links — the issues that cost enquiries."],
-            ["SEO", Search, "Metadata, indexability signals, heading structure, and crawl-readiness."],
-            ["Security signals", ShieldCheck, "HTTPS and externally verifiable security-header coverage."],
-            ["Accessibility", CheckCircle2, "Automated semantic checks with clear manual-review boundaries."],
-            ["Technology stack", Cpu, "Framework, CMS, analytics, and infrastructure signal detection."],
-            ["AI readiness", Sparkles, "Structured data and FAQ content so Google and AI assistants can understand and recommend the business."],
-          ].map(([title, Icon, body]) => (
-            <Card key={String(title)}>
-              <Icon className="h-5 w-5 text-[var(--primary)]" aria-hidden />
-              <h3 className="mt-3 text-base font-semibold">{String(title)}</h3>
-              <p className="mt-2 text-sm text-[var(--muted-foreground)]">{String(body)}</p>
+      {/* What we analyze */}
+      <section id="what-we-analyze" className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--primary)]">What we analyze</p>
+        <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
+          Checks that map to lost enquiries, not vanity metrics
+        </h2>
+        <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {analyzeCards.map(({ icon: Icon, title, body }) => (
+            <Card key={title} className="transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]">
+              <span className="grid h-11 w-11 place-items-center rounded-[var(--radius-sm)] bg-[var(--primary-soft)] text-[var(--primary)]">
+                <Icon className="h-5 w-5" aria-hidden />
+              </span>
+              <h3 className="mt-4 text-base font-semibold">{title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted-foreground)]">{body}</p>
             </Card>
           ))}
         </div>
       </section>
 
-      <section id="how-it-works" className="mx-auto w-full max-w-7xl px-4 py-10 md:px-8">
-        <h2 className="text-2xl font-semibold">How it works</h2>
-        <ol className="mt-5 grid list-none gap-4 md:grid-cols-5">
-          {[
-            "Enter URL",
-            "Validate target",
-            "Run technical analyzers",
-            "Compute deterministic scores",
-            "Get prioritized recommendations",
-          ].map((step, index) => (
-            <li key={step} className="surface p-4 shadow-[var(--shadow-sm)]">
-              <p className="mono text-xs text-[var(--muted-foreground)]">0{index + 1}</p>
-              <p className="mt-2 text-sm font-medium">{step}</p>
-            </li>
-          ))}
-        </ol>
+      {/* How it works */}
+      <section id="how-it-works" className="border-y border-[var(--border-subtle)] bg-[var(--surface)]/60">
+        <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--primary)]">How it works</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">From URL to outreach in one pass</h2>
+          <ol className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {steps.map((step, index) => (
+              <li key={step.title} className="surface p-5 shadow-[var(--shadow-sm)]">
+                <p className="mono text-sm font-bold text-[var(--primary)]">0{index + 1}</p>
+                <h3 className="mt-2.5 text-[15px] font-semibold leading-snug">{step.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted-foreground)]">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
-      <section id="lead-widget" className="mx-auto w-full max-w-7xl px-4 py-10 md:px-8">
-        <h2 className="text-2xl font-semibold">Put the free audit widget on your own site</h2>
-        <p className="mt-3 max-w-2xl text-sm text-[var(--muted-foreground)]">
-          Visitors run an audit, you get a warm lead who already knows their site has a problem. One line of code,
-          your brand name:
-        </p>
-        <pre className="mt-4 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 text-xs leading-relaxed">
-          {`<script src="https://web-auditly.vercel.app/widget.js" data-auditly data-brand="Your Agency"></script>`}
-        </pre>
-      </section>
-
-      <section id="pricing" className="mx-auto w-full max-w-7xl px-4 py-10 md:px-8">
-        <h2 className="text-2xl font-semibold">Pricing</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {[
-            ["Free — $0", "For trying Auditly Leads", ["3 audits / month", "One-major-mistake report", "Auditly branding"]],
-            ["Solo — $19/mo", "For freelance web designers", ["30 audits / month", "White-label reports + PDF", "Lead-capture widget", "Outreach email drafts"]],
-            ["Agency — $39/mo", "For small agencies", ["150 audits / month", "3 brands", "Monthly re-checks and alerts", "Priority support"]],
-          ].map(([plan, desc, features]) => (
-            <Card key={String(plan)}>
-              <h3 className="text-lg font-semibold">{String(plan)}</h3>
-              <p className="mt-1 text-sm text-[var(--muted-foreground)]">{String(desc)}</p>
-              <ul className="mt-4 space-y-2 text-sm">
-                {(features as string[]).map((feature) => (
-                  <li key={feature} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden />
-                    {feature}
+      {/* Lead widget */}
+      <section id="lead-widget" className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="grid items-center gap-8 lg:grid-cols-2">
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--primary)]">Lead widget</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+              Put the free audit widget on your own site
+            </h2>
+            <p className="mt-4 max-w-xl leading-relaxed text-[var(--muted-foreground)]">
+              One script tag adds a free-audit button to your website. Visitors enter their URL and land in
+              Auditly with it prefilled, ready to run. Capturing those visitors as leads inside Auditly is
+              planned for paid plans — today the widget starts the audit.
+            </p>
+            <ul className="mt-6 space-y-2.5 text-sm text-[var(--muted-foreground)]">
+              {["One line of code, no build step", "Works on any website that allows a script tag", "Your brand name in the widget text"].map(
+                (item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden /> {item}
                   </li>
-                ))}
-              </ul>
-            </Card>
-          ))}
+                ),
+              )}
+            </ul>
+          </div>
+          <div className="min-w-0">
+            <div className="surface overflow-hidden shadow-[var(--shadow-md)]">
+              <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--muted)]/60 px-4 py-3">
+                <span className="h-2.5 w-2.5 rounded-full bg-rose-400" aria-hidden />
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-400" aria-hidden />
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" aria-hidden />
+                <span className="ml-2 text-xs text-[var(--muted-foreground)]">Add to your site</span>
+              </div>
+              <pre className="overflow-x-auto p-4 text-[13px] leading-relaxed sm:p-5">
+                {`<script src="https://web-auditly.vercel.app/widget.js"\n        data-auditly data-brand="Your Agency"></script>`}
+              </pre>
+            </div>
+            <p className="mt-3 flex items-center gap-2 text-[13px] text-[var(--muted-foreground)]">
+              <Gauge className="h-4 w-4 shrink-0 text-[var(--primary)]" aria-hidden />
+              The widget is live now — try it on your own portfolio first.
+            </p>
+          </div>
         </div>
       </section>
 
-      <section id="faq" className="mx-auto w-full max-w-4xl px-4 py-10 md:px-8">
-        <h2 className="text-2xl font-semibold">FAQ</h2>
-        <div className="mt-5 space-y-3">
-          {[
-            ["Are scores AI-generated?", "No. Scores are computed from deterministic weighted checks."],
-            ["Does AI invent evidence?", "No. AI only explains verified findings collected by analyzers."],
-            ["Can I track progress over time?", "Yes. Audit history and trends are available per website."],
-            ["Who is Auditly Leads for?", "Freelance web designers and small agencies who win redesign clients by showing prospects one verified, major website mistake."],
-            ["How does the lead widget work?", "Add one script tag to your site. Visitors run a free audit and you get a warm lead who already knows their site has a problem."],
-          ].map(([q, a]) => (
-            <Card key={String(q)} className="p-4">
-              <h3 className="text-sm font-semibold">{String(q)}</h3>
-              <p className="mt-2 text-sm text-[var(--muted-foreground)]">{String(a)}</p>
-            </Card>
-          ))}
+      {/* Pricing */}
+      <section id="pricing" className="border-y border-[var(--border-subtle)] bg-[var(--surface)]/60">
+        <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--primary)]">Pricing</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Free while we validate</h2>
+          <p className="mt-3 max-w-2xl leading-relaxed text-[var(--muted-foreground)]">
+            Auditly Leads is in early access and billing is not open yet. Paid plans below show the intended
+            pricing — features marked &ldquo;planned&rdquo; are not built yet and will not be charged for until
+            they are.
+          </p>
+          <div className="mt-9 grid gap-4 md:grid-cols-3">
+            {plans.map((plan) => (
+              <Card
+                key={plan.name}
+                className={
+                  plan.highlighted
+                    ? "relative border-[var(--primary)]/50 shadow-[var(--shadow-lg)] ring-1 ring-[var(--primary)]/40"
+                    : undefined
+                }
+              >
+                {plan.highlighted ? (
+                  <Badge tone="primary" className="absolute -top-3 left-5">
+                    Available now
+                  </Badge>
+                ) : null}
+                <h3 className="text-lg font-semibold">{plan.name}</h3>
+                <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
+                  <span className="mono text-4xl font-bold tracking-tight">{plan.price}</span>
+                  <span className="text-sm text-[var(--muted-foreground)]">{plan.period}</span>
+                </p>
+                <p className="mt-2 text-sm text-[var(--muted-foreground)]">{plan.desc}</p>
+                <ul className="mt-5 space-y-2.5 text-sm">
+                  {plan.features.map((feature) => (
+                    <li key={feature} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden />
+                      <span className="min-w-0">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href={plan.href}
+                  className={
+                    plan.highlighted
+                      ? "mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-sm)] bg-gradient-to-r from-[var(--primary)] to-[#7c3aed] px-4 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(79,70,229,0.35)] transition hover:brightness-110"
+                      : "mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-elevated)] px-4 text-sm font-semibold transition hover:bg-[var(--surface-hover)]"
+                  }
+                >
+                  {plan.cta}
+                </Link>
+              </Card>
+            ))}
+          </div>
         </div>
       </section>
 
-      <footer className="border-t border-[var(--border-subtle)] py-8 text-center text-sm text-[var(--muted-foreground)]">
-        <p>Auditly · Technical website intelligence for developers, agencies, and modern businesses.</p>
+      {/* FAQ */}
+      <section id="faq" className="mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 lg:py-20">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--primary)]">FAQ</p>
+        <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Straight answers</h2>
+        <div className="mt-8 space-y-3">
+          {faqs.map((item) => (
+            <details key={item.q} className="surface group p-5 shadow-[var(--shadow-sm)] sm:p-6">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
+                {item.q}
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--muted)] text-lg leading-none transition group-open:rotate-45" aria-hidden>
+                  +
+                </span>
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--muted-foreground)]">{item.a}</p>
+            </details>
+          ))}
+        </div>
+
+        <div className="hero-glow surface mt-12 p-6 text-center shadow-[var(--shadow-md)] sm:p-10">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Find your next client&apos;s <span className="text-gradient">major mistake</span>
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[var(--muted-foreground)] sm:text-base">
+            Create a free early-access account and run your first audit on a real prospect today.
+          </p>
+          <Link
+            href="/register"
+            className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-sm)] bg-gradient-to-r from-[var(--primary)] to-[#7c3aed] px-6 text-[15px] font-semibold text-white shadow-[0_6px_20px_rgba(79,70,229,0.35)] transition hover:brightness-110"
+          >
+            Start free <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </div>
+      </section>
+
+      <footer className="border-t border-[var(--border-subtle)]">
+        <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center lg:px-8">
+          <div>
+            <Logo />
+            <p className="mt-2 max-w-sm text-sm text-[var(--muted-foreground)]">
+              One major website mistake, proven with evidence — for designers and agencies who sell redesigns.
+            </p>
+          </div>
+          <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-[var(--muted-foreground)]" aria-label="Footer">
+            <a href="#what-we-analyze" className="py-1.5 hover:text-[var(--foreground)]">What we analyze</a>
+            <a href="#how-it-works" className="py-1.5 hover:text-[var(--foreground)]">How it works</a>
+            <a href="#pricing" className="py-1.5 hover:text-[var(--foreground)]">Pricing</a>
+            <a href="#faq" className="py-1.5 hover:text-[var(--foreground)]">FAQ</a>
+            <Link href="/login" className="py-1.5 hover:text-[var(--foreground)]">Sign in</Link>
+            <Link href="/register" className="py-1.5 hover:text-[var(--foreground)]">Start free</Link>
+          </nav>
+        </div>
       </footer>
     </main>
   );

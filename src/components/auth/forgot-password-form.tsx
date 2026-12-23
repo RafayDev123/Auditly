@@ -11,7 +11,7 @@ export function ForgotPasswordForm() {
 
   return (
     <form
-      className="space-y-3"
+      className="space-y-4"
       onSubmit={async (event) => {
         event.preventDefault();
         setLoading(true);
@@ -28,18 +28,22 @@ export function ForgotPasswordForm() {
         setLoading(false);
       }}
     >
-      <div className="space-y-1">
-        <label htmlFor="email" className="text-sm">
+      <div className="space-y-1.5">
+        <label htmlFor="email" className="text-sm font-medium">
           Account email
         </label>
-        <Input id="email" name="email" type="email" required autoComplete="email" />
+        <Input id="email" name="email" type="email" required autoComplete="email" placeholder="you@agency.com" />
       </div>
-      <Button className="w-full" disabled={loading}>
+      <Button className="w-full" size="lg" disabled={loading}>
         {loading ? "Sending link…" : "Send reset link"}
       </Button>
-      {message ? <p className="text-sm text-[var(--muted-foreground)]">{message}</p> : null}
+      {message ? (
+        <p role="status" className="rounded-[var(--radius-sm)] bg-[color-mix(in_srgb,var(--success-foreground)_10%,transparent)] px-3.5 py-2.5 text-sm font-medium text-[var(--success-foreground)]">
+          {message}
+        </p>
+      ) : null}
       <p className="text-sm text-[var(--muted-foreground)]">
-        <Link href="/login" className="text-[var(--foreground)]">
+        <Link href="/login" className="font-semibold text-[var(--primary)] hover:underline">
           Back to login
         </Link>
       </p>

@@ -1,61 +1,71 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #f5f7fb;
-  --foreground: #0f172a;
+  --background: #f6f7fb;
+  --foreground: #0b1220;
   --surface: #ffffff;
   --surface-elevated: #ffffff;
-  --surface-hover: #f1f5f9;
-  --border: #dbe2ea;
-  --border-subtle: #e8edf3;
-  --muted: #f1f5f9;
-  --muted-foreground: #475569;
+  --surface-hover: #eef1f8;
+  --border: #d9dfea;
+  --border-subtle: #e6eaf2;
+  --muted: #eef1f8;
+  --muted-foreground: #526078;
   --primary: #4f46e5;
   --primary-hover: #4338ca;
-  --success: #22c55e;
-  --success-foreground: #166534;
-  --warning: #f59e0b;
-  --warning-foreground: #92400e;
-  --danger: #b91c1c;
+  --primary-soft: #eef0ff;
+  --accent: #059669;
+  --success: #059669;
+  --success-foreground: #047857;
+  --warning: #d97706;
+  --warning-foreground: #b45309;
+  --danger: #dc2626;
   --danger-foreground: #b91c1c;
-  --info: #0ea5e9;
-  --info-foreground: #075985;
-
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-
-  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 14px 30px rgba(15, 23, 42, 0.08);
+  --info: #0284c7;
+  --info-foreground: #0369a1;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 2px rgba(11, 18, 32, 0.05), 0 4px 16px rgba(11, 18, 32, 0.05);
+  --shadow-md: 0 8px 30px rgba(11, 18, 32, 0.1);
+  --shadow-lg: 0 24px 60px rgba(79, 70, 229, 0.16);
 }
 
 .dark {
-  --background: #090c11;
-  --foreground: #e6edf6;
-  --surface: #11161f;
-  --surface-elevated: #161d29;
-  --surface-hover: #1d2633;
-  --border: #293548;
-  --border-subtle: #1d2633;
-  --muted: #131a24;
-  --muted-foreground: #94a3b8;
+  --background: #070a12;
+  --foreground: #e8edf7;
+  --surface: #0e1420;
+  --surface-elevated: #131b2b;
+  --surface-hover: #1a2438;
+  --border: #2a3752;
+  --border-subtle: #1c2740;
+  --muted: #141d2f;
+  --muted-foreground: #9aa8c2;
   --primary: #6366f1;
-  --primary-hover: #7c83ff;
+  --primary-hover: #818cf8;
+  --primary-soft: #1c1f42;
+  --accent: #34d399;
   --success: #34d399;
   --success-foreground: #34d399;
   --warning: #fbbf24;
   --warning-foreground: #fbbf24;
-  --danger: #b91c1c;
+  --danger: #ef4444;
   --danger-foreground: #f87171;
   --info: #38bdf8;
   --info-foreground: #38bdf8;
-
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 14px 30px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 16px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 
 * {
   border-color: var(--border-subtle);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
 }
 
 html,
@@ -66,17 +76,59 @@ body {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist), ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-family: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .surface {
   background: var(--surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
 }
 
 .mono {
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-gradient {
+  background: linear-gradient(92deg, var(--primary) 0%, #9333ea 55%, var(--accent) 115%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-glow {
+  background:
+    radial-gradient(560px 320px at 18% -6%, color-mix(in srgb, var(--primary) 20%, transparent), transparent 65%),
+    radial-gradient(520px 300px at 88% 4%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 65%),
+    radial-gradient(420px 260px at 55% 110%, color-mix(in srgb, #9333ea 12%, transparent), transparent 65%);
+}
+
+.app-glow {
+  background:
+    radial-gradient(700px 340px at 85% -10%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 65%),
+    var(--background);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rise-in {
+  animation: rise-in 0.5s ease both;
 }
 
 @media (prefers-reduced-motion: reduce) {

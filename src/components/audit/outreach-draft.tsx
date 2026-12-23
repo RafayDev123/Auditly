@@ -19,11 +19,11 @@ export function OutreachDraft({ draft }: { draft: string }) {
 
   return (
     <div>
-      <pre className="whitespace-pre-wrap rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 text-sm leading-relaxed">
+      <pre className="whitespace-pre-wrap break-words rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--muted)]/50 p-4 font-sans text-sm leading-relaxed sm:p-5">
         {draft}
       </pre>
-      <Button type="button" onClick={copy} className="mt-3">
-        {copied ? <Check className="mr-2 h-4 w-4" aria-hidden /> : <Copy className="mr-2 h-4 w-4" aria-hidden />}
+      <Button type="button" onClick={copy} className="mt-3 w-full sm:w-auto" aria-live="polite">
+        {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
         {copied ? "Copied" : "Copy email"}
       </Button>
     </div>

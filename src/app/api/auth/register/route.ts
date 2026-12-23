@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { subscriptions, users } from "@/db/schema";
-import { createSession } from "@/lib/auth/session";
+import { claimSharedWorkspace, createSession } from "@/lib/auth/session";
 import { hashPassword } from "@/lib/auth/password";
 import { registerSchema } from "@/lib/auth/validators";
 
@@ -30,6 +30,8 @@ export async function POST(req: Request) {
     .returning({ id: users.id });
 
   await db.insert(subscriptions).values({ userId: inserted[0].id, plan: "free" });
+
+  await claimSharedWorkspace({ userId: inserted[0].id, email });
 
   await createSession({
     userId: inserted[0].id,

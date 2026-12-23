@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Script from "next/script";
 import { GeistSans } from "geist/font/sans";
@@ -16,19 +16,28 @@ const themeInitScript = `(() => {
 })();`;
 
 export const metadata: Metadata = {
-  title: "Auditly",
+  title: "Auditly Leads — one major website mistake, proven",
   description:
-    "Technical website intelligence for developers, agencies, and modern businesses. Analyze performance, SEO, accessibility, security signals, UX, and technology stack.",
+    "Auditly checks a prospect's website live, finds the biggest enquiry-killing issue, proves it with evidence, and drafts your outreach email. Built for freelance web designers and small agencies.",
   openGraph: {
-    title: "Auditly",
-    description: "Find what is holding your website back.",
+    title: "Auditly Leads",
+    description: "Find the one major mistake costing a prospect enquiries — with evidence.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Auditly",
-    description: "Understand what is wrong with your website — and what to fix next.",
+    title: "Auditly Leads",
+    description: "One major website mistake, proven with evidence, plus a ready outreach draft.",
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f7fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#070a12" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

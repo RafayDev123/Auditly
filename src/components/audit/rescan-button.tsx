@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function RescanButton({ auditId }: { auditId: string }) {
@@ -18,6 +19,11 @@ export function RescanButton({ auditId }: { auditId: string }) {
         else setLoading(false);
       }}
     >
+      {loading ? (
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+      ) : (
+        <RefreshCw className="h-4 w-4" aria-hidden />
+      )}
       {loading ? "Starting…" : "Rescan"}
     </Button>
   );

@@ -11,7 +11,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
   return (
     <form
-      className="space-y-3"
+      className="space-y-4"
       onSubmit={async (event) => {
         event.preventDefault();
         setLoading(true);
@@ -35,17 +35,26 @@ export function ResetPasswordForm({ token }: { token: string }) {
         setLoading(false);
       }}
     >
-      <div className="space-y-1">
-        <label htmlFor="password" className="text-sm">
+      <div className="space-y-1.5">
+        <label htmlFor="password" className="text-sm font-medium">
           New password
         </label>
-        <Input id="password" name="password" type="password" required autoComplete="new-password" />
+        <Input id="password" name="password" type="password" required autoComplete="new-password" placeholder="At least 8 characters" />
       </div>
-      <Button className="w-full" disabled={loading}>
+      <Button className="w-full" size="lg" disabled={loading}>
         {loading ? "Resetting…" : "Reset password"}
       </Button>
-      {error ? <p className="text-sm text-[var(--danger-foreground)]">{error}</p> : null}
-      {message ? <p className="text-sm text-[var(--success-foreground)]">{message}</p> : null}
+      {error ? (
+        <p role="alert" className="rounded-[var(--radius-sm)] bg-[color-mix(in_srgb,var(--danger-foreground)_10%,transparent)] px-3.5 py-2.5 text-sm font-medium text-[var(--danger-foreground)]">
+          {error}
+        </p>
+      ) : null}
+      {message ? (
+        <p role="status" className="rounded-[var(--radius-sm)] bg-[color-mix(in_srgb,var(--success-foreground)_10%,transparent)] px-3.5 py-2.5 text-sm font-medium text-[var(--success-foreground)]">
+          {message}{" "}
+          <a href="/login" className="font-semibold underline">Sign in</a>
+        </p>
+      ) : null}
     </form>
   );
 }
