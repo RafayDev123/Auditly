@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Plus, Sparkles } from "lucide-react";
+import { Plus, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 import { isNavActive, navItems } from "@/components/layout/nav-items";
 import { cn } from "@/lib/utils";
 
-export function Sidebar() {
+export function Sidebar({ showAdmin = false }: { showAdmin?: boolean }) {
   const pathname = usePathname();
 
   return (
@@ -41,6 +41,21 @@ export function Sidebar() {
             </Link>
           );
         })}
+        {showAdmin ? (
+          <Link
+            href="/admin"
+            aria-current={pathname === "/admin" ? "page" : undefined}
+            className={cn(
+              "flex min-h-11 items-center gap-3 rounded-[var(--radius-sm)] px-3 text-sm font-medium transition",
+              pathname === "/admin"
+                ? "bg-[var(--primary-soft)] text-[var(--primary)] dark:text-[#a5b4fc]"
+                : "text-[var(--muted-foreground)] hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]",
+            )}
+          >
+            <ShieldCheck className="h-[18px] w-[18px] shrink-0" aria-hidden />
+            Super Admin
+          </Link>
+        ) : null}
       </nav>
 
       <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--muted)]/60 p-4">

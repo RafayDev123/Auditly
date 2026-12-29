@@ -69,7 +69,7 @@ export function LoginForm() {
         </p>
       ) : null}
 
-      <Button className="w-full" size="lg" disabled={loading}>
+      <Button type="submit" className="w-full" size="lg" disabled={loading}>
         {loading ? "Signing in…" : "Sign in"}
       </Button>
 

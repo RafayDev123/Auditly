@@ -77,7 +77,7 @@ export function RegisterForm() {
         </p>
       ) : null}
 
-      <Button className="w-full" size="lg" disabled={loading}>
+      <Button type="submit" className="w-full" size="lg" disabled={loading}>
         {loading ? "Creating account…" : "Create account"}
       </Button>
 

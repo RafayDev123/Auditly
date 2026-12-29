@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { requireUser } from "@/lib/auth/server";
+import { isSuperAdmin, requireUser } from "@/lib/auth/server";
 import { Sidebar } from "@/components/layout/sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 
@@ -10,7 +10,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="app-glow flex min-h-dvh">
-      <Sidebar />
+      <Sidebar showAdmin={isSuperAdmin(user.email)} />
       <div className="min-w-0 flex-1">
         <AppHeader userName={user.fullName} userEmail={user.email} />
         <main className="mx-auto w-full max-w-7xl px-4 py-6 pb-16 sm:px-6 sm:py-8">{children}</main>
