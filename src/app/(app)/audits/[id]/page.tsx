@@ -142,7 +142,7 @@ export default async function AuditReportPage({ params }: { params: Promise<{ id
     { label: "SEO", score: audit[0].seoScore },
     { label: "Accessibility", score: audit[0].accessibilityScore },
     { label: "Security", score: audit[0].securityScore },
-    { label: "Mobile UX", score: audit[0].uxScore },
+    { label: "Conversion UX", score: audit[0].uxScore },
   ].filter((item) => item.score !== null);
 
   return (
