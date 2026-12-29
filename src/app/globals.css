@@ -13,6 +13,7 @@
   --muted: #eef1f8;
   --muted-foreground: #526078;
   --primary: #4f46e5;
+  --primary-text: #4338ca;
   --primary-hover: #4338ca;
   --primary-soft: #eef0ff;
   --accent: #059669;
@@ -43,6 +44,7 @@
   --muted: #141d2f;
   --muted-foreground: #9aa8c2;
   --primary: #6366f1;
+  --primary-text: #a5b4fc;
   --primary-hover: #818cf8;
   --primary-soft: #1c1f42;
   --accent: #34d399;

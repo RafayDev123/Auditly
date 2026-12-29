@@ -1,0 +1,24 @@
+# Auditly Leads
+
+> Auditly finds the one major mistake on a prospect's website — with evidence — and turns it into a ready outreach draft for freelance web designers and small agencies.
+
+Auditly (https://web-auditly.vercel.app) is a website-audit tool by Rafay Siddiqui. Enter a website URL and Auditly checks performance, SEO, accessibility, security and UX, then highlights the single major mistake most likely costing that business enquiries, with a score out of 100 and a downloadable PDF report.
+
+## Key pages
+
+- [Home](https://web-auditly.vercel.app/): Run a free website audit from the homepage form.
+- [Create account](https://web-auditly.vercel.app/register): Free early access, no card required.
+- [Sign in](https://web-auditly.vercel.app/login): Sign in with email or Google.
+- [Sitemap](https://web-auditly.vercel.app/sitemap.xml): All public pages.
+
+## What Auditly checks
+
+- Performance and loading speed
+- SEO basics (titles, descriptions, headings, structured data)
+- Accessibility (contrast, labels, landmarks)
+- Security headers and HTTPS
+- UX and conversion blockers (contact paths, calls to action, mobile layout)
+
+## Pricing
+
+Free early access. Planned paid tiers for freelance designers and small agencies open after validation.
