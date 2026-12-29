@@ -144,7 +144,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               finds the biggest enquiry-killing issue, proves it with evidence, and drafts your outreach email.
             </p>
 
-            <form action="/audits/new" className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <form action="/audits/new" {...({ toolname: "run_website_audit", tooldescription: "Run a free Auditly website audit for a URL and find its one major mistake" } as Record<string, string>)} className="mt-8 flex flex-col gap-3 sm:flex-row">
               <label htmlFor="url" className="sr-only">
                 Prospect website URL
               </label>
@@ -207,7 +207,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </div>
 
             <p className="mt-4 flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
-              <Mail className="h-4 w-4 shrink-0 text-[var(--primary)]" aria-hidden />
+              <Mail className="h-4 w-4 shrink-0 text-[var(--primary-text)]" aria-hidden />
               Outreach email drafted from this finding — ready to copy and send.
             </p>
           </Card>
@@ -216,14 +216,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       {/* What we analyze */}
       <section id="what-we-analyze" className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--primary)]">What we analyze</p>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--primary-text)]">What we analyze</p>
         <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
           Checks that map to lost enquiries, not vanity metrics
         </h2>
         <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {analyzeCards.map(({ icon: Icon, title, body }) => (
             <Card key={title} className="transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]">
-              <span className="grid h-11 w-11 place-items-center rounded-[var(--radius-sm)] bg-[var(--primary-soft)] text-[var(--primary)]">
+              <span className="grid h-11 w-11 place-items-center rounded-[var(--radius-sm)] bg-[var(--primary-soft)] text-[var(--primary-text)]">
                 <Icon className="h-5 w-5" aria-hidden />
               </span>
               <h3 className="mt-4 text-base font-semibold">{title}</h3>
@@ -236,12 +236,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       {/* How it works */}
       <section id="how-it-works" className="border-y border-[var(--border-subtle)] bg-[var(--surface)]/60">
         <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--primary)]">How it works</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--primary-text)]">How it works</p>
           <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">From URL to outreach in one pass</h2>
           <ol className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {steps.map((step, index) => (
               <li key={step.title} className="surface p-5 shadow-[var(--shadow-sm)]">
-                <p className="mono text-sm font-bold text-[var(--primary)]">0{index + 1}</p>
+                <p className="mono text-sm font-bold text-[var(--primary-text)]">0{index + 1}</p>
                 <h3 className="mt-2.5 text-[15px] font-semibold leading-snug">{step.title}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted-foreground)]">{step.body}</p>
               </li>
@@ -254,7 +254,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <section id="lead-widget" className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
         <div className="grid items-center gap-8 lg:grid-cols-2">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--primary)]">Lead widget</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--primary-text)]">Lead widget</p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
               Put the free audit widget on your own site
             </h2>
@@ -286,7 +286,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </pre>
             </div>
             <p className="mt-3 flex items-center gap-2 text-[13px] text-[var(--muted-foreground)]">
-              <Gauge className="h-4 w-4 shrink-0 text-[var(--primary)]" aria-hidden />
+              <Gauge className="h-4 w-4 shrink-0 text-[var(--primary-text)]" aria-hidden />
               The widget is live now — try it on your own portfolio first.
             </p>
           </div>
@@ -296,7 +296,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       {/* Pricing */}
       <section id="pricing" className="border-y border-[var(--border-subtle)] bg-[var(--surface)]/60">
         <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--primary)]">Pricing</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--primary-text)]">Pricing</p>
           <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Free while we validate</h2>
           <p className="mt-3 max-w-2xl leading-relaxed text-[var(--muted-foreground)]">
             Auditly Leads is in early access and billing is not open yet. Paid plans below show the intended
@@ -350,7 +350,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       {/* FAQ */}
       <section id="faq" className="mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 lg:py-20">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--primary)]">FAQ</p>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--primary-text)]">FAQ</p>
         <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Straight answers</h2>
         <div className="mt-8 space-y-3">
           {faqs.map((item) => (
