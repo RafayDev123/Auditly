@@ -114,9 +114,10 @@ export async function runAuditAnalysis(url: string) {
       passed: h1Count === 1,
       severity: "medium",
       weight: 7,
-      summary: `Detected ${h1Count} H1 headings.`,
-      whyItMatters: "A clear heading hierarchy improves crawl interpretation and readability.",
-      recommendedFix: "Use exactly one primary H1 on the page.",
+      summary: `Detected ${h1Count} H1 heading(s) in the server HTML.`,
+      whyItMatters:
+        "A clear heading hierarchy improves crawl interpretation and readability. Headings that only render with JavaScript are invisible to crawlers and AI tools that do not run scripts.",
+      recommendedFix: "Use exactly one primary H1, present in the server-rendered HTML (prerender/SSR) rather than added by JavaScript.",
       evidence: { h1Count },
       affectedUrl: url,
     },
@@ -191,17 +192,25 @@ export async function runAuditAnalysis(url: string) {
   // --- Auditly Leads: conversion + AI-readiness checks ---
   // Every check below is derived only from the fetched homepage HTML or a
   // live HEAD request to a same-host link found on that page. No invented findings.
-  const bodyText = $("body").text().replace(/\s+/g, " ").trim();
-  const telLinks = $("a[href^='tel:']").length;
-  const formCount = $("form").length;
-  const hasContactLink = $("a[href*='contact' i]").length > 0;
-  const ctaMatches = bodyText.match(
-    /\b(book now|get a quote|request a quote|call now|get started|book appointment|free quote|contact us|enquire|inquire)\b/gi,
-  );
   const jsonLd = $("script[type='application/ld+json']")
     .toArray()
     .map((el) => $(el).text())
     .join(" ");
+  // Visible text only: script/style content (e.g. FAQ schema wording) must
+  // not count as on-page copy for the CTA/FAQ/copyright checks below.
+  $("script, style, noscript").remove();
+  const bodyText = $("body").text().replace(/\s+/g, " ").trim();
+  const telLinks = $("a[href^='tel:']").length;
+  const emailLinks = $("a[href^='mailto:']").length;
+  const whatsappLinks = $("a[href*='wa.me' i], a[href*='api.whatsapp.com' i]").length;
+  // An email declared in structured data is a real contact path for
+  // search/AI tools even when no visible mailto link is rendered.
+  const schemaEmail = /"email"\s*:\s*"(mailto:)?[^"@\s]+@[^"\s]+"/i.test(jsonLd);
+  const formCount = $("form").length;
+  const hasContactLink = $("a[href*='contact' i]").length > 0;
+  const ctaMatches = bodyText.match(
+    /\b(book now|get a quote|request a quote|call now|get started|book appointment|free quote|contact us|enquire|inquire|get in touch|hire me|hire us|let'?s talk|let'?s work together|work with me|work with us|start a project|book a call|schedule a call|send a message|request a callback)\b/gi,
+  );
   const hasSchema = jsonLd.trim().length > 0;
   const hasLocalSchema = /LocalBusiness|Organization|Dentist|Plumber|Restaurant|Store|ProfessionalService/i.test(jsonLd);
   const hasFaq = /FAQPage/i.test(jsonLd) || /\b(faq|frequently asked questions)\b/i.test(bodyText);
@@ -227,16 +236,16 @@ export async function runAuditAnalysis(url: string) {
       key: "contact-path",
       category: "ux",
       title: "Clear way to contact the business",
-      passed: formCount > 0 || hasContactLink || telLinks > 0,
+      passed: formCount > 0 || hasContactLink || telLinks > 0 || emailLinks > 0 || whatsappLinks > 0 || schemaEmail,
       severity: "critical",
       weight: 14,
       summary:
-        formCount > 0 || hasContactLink || telLinks > 0
-          ? `Contact path found (forms: ${formCount}, contact link: ${hasContactLink ? "yes" : "no"}).`
-          : "No form, contact-page link, or click-to-call number was found on the homepage.",
+        formCount > 0 || hasContactLink || telLinks > 0 || emailLinks > 0 || whatsappLinks > 0 || schemaEmail
+          ? `Contact path found (forms: ${formCount}, contact link: ${hasContactLink ? "yes" : "no"}, click-to-call: ${telLinks}, email link: ${emailLinks}, WhatsApp: ${whatsappLinks}, email in structured data: ${schemaEmail ? "yes" : "no"}).`
+          : "No form, contact-page link, click-to-call number, email link, or WhatsApp link was found in the server HTML. Contact sections that only render with JavaScript are invisible to this scan and to AI crawlers.",
       whyItMatters: "A ready-to-buy visitor with no obvious next step leaves instead of enquiring.",
-      recommendedFix: "Add a click-to-call button and a short enquiry form above the fold and in the header.",
-      evidence: { formCount, hasContactLink, telLinks },
+      recommendedFix: "Add a click-to-call button and a short enquiry form above the fold and in the header, present in the server-rendered HTML.",
+      evidence: { formCount, hasContactLink, telLinks, emailLinks, whatsappLinks, schemaEmail },
       affectedUrl: url,
     },
     {
@@ -248,7 +257,7 @@ export async function runAuditAnalysis(url: string) {
       weight: 7,
       summary: ctaMatches?.length
         ? `Call-to-action wording found (${ctaMatches.length} match(es)).`
-        : "No phrases like 'Book now', 'Get a quote' or 'Call now' were found in the homepage text.",
+        : "No phrases like 'Book now', 'Get a quote', 'Call now' or 'Get in touch' were found in the server-rendered homepage text. Calls to action added by JavaScript are invisible to this scan and to AI crawlers.",
       whyItMatters: "Visitors who are not told what to do next convert at a much lower rate.",
       recommendedFix: "Add one primary call to action in the hero and repeat it after each section.",
       evidence: { ctaMatches: ctaMatches?.length ?? 0 },
