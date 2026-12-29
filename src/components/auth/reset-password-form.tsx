@@ -41,7 +41,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         </label>
         <Input id="password" name="password" type="password" required autoComplete="new-password" placeholder="At least 8 characters" />
       </div>
-      <Button className="w-full" size="lg" disabled={loading}>
+      <Button type="submit" className="w-full" size="lg" disabled={loading}>
         {loading ? "Resetting…" : "Reset password"}
       </Button>
       {error ? (

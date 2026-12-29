@@ -34,7 +34,7 @@ export function ForgotPasswordForm() {
         </label>
         <Input id="email" name="email" type="email" required autoComplete="email" placeholder="you@agency.com" />
       </div>
-      <Button className="w-full" size="lg" disabled={loading}>
+      <Button type="submit" className="w-full" size="lg" disabled={loading}>
         {loading ? "Sending link…" : "Send reset link"}
       </Button>
       {message ? (
