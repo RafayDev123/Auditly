@@ -14,7 +14,7 @@ import { SeverityBadge } from "@/components/ui/severity-badge";
 import { Badge } from "@/components/ui/badge";
 import { ScoreBar } from "@/components/ui/score-bar";
 import { ScoreRing, scoreLabel } from "@/components/ui/score-ring";
-import { ArrowLeft, ExternalLink, Mail, Target } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ExternalLink, Mail, Target } from "lucide-react";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/server";
 import { Card } from "@/components/ui/card";
@@ -145,6 +145,45 @@ export default async function AuditReportPage({ params }: { params: Promise<{ id
     { label: "Conversion UX", score: audit[0].uxScore },
   ].filter((item) => item.score !== null);
 
+  const pdfReport = {
+    domain: audit[0].domain,
+    targetUrl: audit[0].targetUrl,
+    createdAt: audit[0].createdAt.toISOString(),
+    status: audit[0].status,
+    overallScore: audit[0].overallScore,
+    categoryScores,
+    majorMistake: majorMistake
+      ? {
+          title: majorMistake.title,
+          severity: majorMistake.severity,
+          category: majorMistake.category,
+          summary: majorMistake.summary,
+          whyItMatters: majorMistake.whyItMatters,
+          recommendedFix: majorMistake.recommendedFix,
+        }
+      : null,
+    findings: findings.map((finding) => ({
+      title: finding.title,
+      severity: finding.severity,
+      category: finding.category,
+      summary: finding.summary,
+      whyItMatters: finding.whyItMatters,
+      recommendedFix: finding.recommendedFix,
+    })),
+    pageSpeedScores: lighthouseScoreData,
+    pageSpeedMetrics: googleReportMetrics.map((metric) => ({
+      label: metric.metricLabel,
+      value: metric.numericValue,
+      unit: metric.unit ?? "",
+      source:
+        metric.source === "pagespeed-lab"
+          ? `Google Lighthouse (${typeof metric.evidence?.strategy === "string" ? metric.evidence.strategy : "lab"})`
+          : "Google CrUX real-user data",
+    })),
+    pageSpeedRecommendations: googleRecommendationData,
+    outreachDraft,
+  };
+
   return (
     <div className="space-y-6">
       <Link
@@ -175,26 +214,7 @@ export default async function AuditReportPage({ params }: { params: Promise<{ id
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {audit[0].status === "completed" ? (
-            <DownloadReportButton
-              report={{
-                domain: audit[0].domain,
-                targetUrl: audit[0].targetUrl,
-                createdAt: audit[0].createdAt.toISOString(),
-                scores: lighthouseScoreData,
-                metrics: googleReportMetrics.map((metric) => ({
-                  label: metric.metricLabel,
-                  value: metric.numericValue,
-                  unit: metric.unit ?? "",
-                  source:
-                    metric.source === "pagespeed-lab"
-                      ? `Google Lighthouse (${typeof metric.evidence?.strategy === "string" ? metric.evidence.strategy : "lab"})`
-                      : "Google CrUX real-user data",
-                })),
-                recommendations: googleRecommendationData,
-              }}
-            />
-          ) : null}
+          {audit[0].status === "completed" ? <DownloadReportButton report={pdfReport} /> : null}
           {audit[0].status !== "queued" && audit[0].status !== "running" ? (
             <RescanButton auditId={audit[0].id} />
           ) : null}
@@ -235,6 +255,24 @@ export default async function AuditReportPage({ params }: { params: Promise<{ id
       </Card>
 
       <AuditProgress auditId={audit[0].id} initialStatus={audit[0].status} />
+
+      {audit[0].status === "completed" ? (
+        <Card className="border-[color-mix(in_srgb,var(--accent)_40%,transparent)] bg-[color-mix(in_srgb,var(--accent)_7%,transparent)]">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex min-w-0 items-start gap-3">
+              <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[var(--accent)]" aria-hidden />
+              <div>
+                <h2 className="text-base font-semibold">Your full PDF report is ready</h2>
+                <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+                  Overall score, the one major mistake, all {findings.length} findings, PageSpeed results and the
+                  outreach draft — in one PDF you can save or send to a prospect.
+                </p>
+              </div>
+            </div>
+            <DownloadReportButton report={pdfReport} prominent />
+          </div>
+        </Card>
+      ) : null}
 
       {audit[0].status === "failed" ? (
         <Card className="border-[color-mix(in_srgb,var(--danger-foreground)_35%,transparent)] bg-[color-mix(in_srgb,var(--danger-foreground)_6%,transparent)]">
